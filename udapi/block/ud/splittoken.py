@@ -68,10 +68,6 @@ class SplitToken(Block):
             logging.warning(f"MISC {self.misc_name} value '{value}' does not match the word form '{node.form}'.")
             node.misc['Bug'] = f'{self.misc_name}BadValue'
             return
-        # Make sure that deps (if present) are deserialized before we add any
-        # new node. Otherwise the parent references in them will become invalid.
-        if node.deps:
-            self.deserialize_deps(node)
         # Do the split.
         space_after = node.misc['SpaceAfter']
         forms = value.split(' ')
@@ -118,16 +114,3 @@ class SplitToken(Block):
             last_node = new_node
         last_node.misc['SpaceAfter'] = space_after
         del node.misc[self.misc_name]
-
-    def deserialize_deps(self, node):
-        """
-        Deserializes deps of all nodes in the current tree. This is needed if
-        we intend to insert a new node in the tree, and it must be done before
-        we shift the new node to its position, otherwise deserialization will
-        not yield the correct result. Node._raw_deps contains ords of parent
-        nodes, which will no longer be valid. In fact, they should be updated
-        in Node._shift_before_ord() but that is not yet implemented correctly.
-        """
-        nodes = node.root.descendants_and_empty
-        for n in nodes:
-            _ = n.deps
