@@ -18,7 +18,7 @@ class SplitToken(Block):
     (indicating that this was an error in the source text).
     """
 
-    def __init__(self, misc_name='SplitToken', **kwargs):
+    def __init__(self, misc_name='SplitToken', correct_space=True, mark=False, **kwargs):
         """
         Args:
         misc_name: name of the MISC attribute that can trigger the splitting
@@ -26,9 +26,16 @@ class SplitToken(Block):
             The value of the attribute should indicate where to split the token.
             It should be a string that is identical to node.form except that
             there is one or more spaces where the token should be split.
+        correct_space: there should have been a space delimiting the tokens in
+            the text. After splitting, add CorrectSpaceAfter=Yes to MISC.
+        mark: add ToDo=CheckSplit to MISC after splitting the node. Some
+            annotations, such as the syntactic relations, may have to be edited
+            manually, and this is the way to find such positions.
         """
         super().__init__(**kwargs)
         self.misc_name = misc_name
+        self.correct_space = correct_space
+        self.mark = mark
 
     def process_node(self, node):
         """
@@ -47,11 +54,6 @@ class SplitToken(Block):
             logging.warning(f"MISC {self.misc_name} cannot be used if the node belongs to a multiword token.")
             node.misc['Bug'] = 'SplittingTokenNotSupportedHere'
             return
-        ###!!! This block currently must not be applied on data containing
-        ###!!! enhanced dependencies. We must first implement adjustments of
-        ###!!! the enhanced structure.
-        if node.deps:
-            logging.fatal('At present this block cannot be applied to data with enhanced dependencies.')
         # Verify that the value of the MISC attribute can be used as specification
         # of the split.
         if re.match(r'^\s', value) or re.search(r'\s$', value) or re.search(r'\s\s', value):
@@ -66,6 +68,10 @@ class SplitToken(Block):
             logging.warning(f"MISC {self.misc_name} value '{value}' does not match the word form '{node.form}'.")
             node.misc['Bug'] = f'{self.misc_name}BadValue'
             return
+        # Make sure that deps (if present) are deserialized before we add any
+        # new node. Otherwise the parent references in them will become invalid.
+        if node.deps:
+            self.deserialize_deps(node)
         # Do the split.
         space_after = node.misc['SpaceAfter']
         forms = value.split(' ')
@@ -78,10 +84,13 @@ class SplitToken(Block):
         else:
             morphoblocks = ['' for x in forms]
         node.form = forms[0]
+        if self.mark:
+            node.misc['ToDo'] = 'CheckSplit'
         last_node = node
         for form, morpho in zip(forms[1:], morphoblocks[1:]):
             last_node.misc['SpaceAfter'] = 'No'
-            last_node.misc['CorrectSpaceAfter'] = 'Yes'
+            if self.correct_space:
+                last_node.misc['CorrectSpaceAfter'] = 'Yes'
             lemma = form
             upos = node.upos
             feats = str(node.feats)
@@ -102,6 +111,23 @@ class SplitToken(Block):
                         logging.fatal(f"c = {c}")
             new_node = node.create_child(form=form, lemma=lemma, upos=upos, feats=feats, xpos=xpos, deprel='dep')
             new_node.shift_after_node(last_node)
+            if node.deps:
+                new_node.deps = [{'parent': node, 'deprel': 'dep'}]
+            if self.mark:
+                new_node.misc['ToDo'] = 'CheckSplit'
             last_node = new_node
         last_node.misc['SpaceAfter'] = space_after
         del node.misc[self.misc_name]
+
+    def deserialize_deps(self, node):
+        """
+        Deserializes deps of all nodes in the current tree. This is needed if
+        we intend to insert a new node in the tree, and it must be done before
+        we shift the new node to its position, otherwise deserialization will
+        not yield the correct result. Node._raw_deps contains ords of parent
+        nodes, which will no longer be valid. In fact, they should be updated
+        in Node._shift_before_ord() but that is not yet implemented correctly.
+        """
+        nodes = node.root.descendants_and_empty
+        for n in nodes:
+            _ = n.deps
