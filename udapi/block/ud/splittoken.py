@@ -96,7 +96,7 @@ class SplitToken(Block):
             feats = str(node.feats)
             xpos = node.xpos
             if morpho != '':
-                cols = morpho.split('\\t')
+                cols = morpho.split('\t')
                 for c in cols:
                     colname, value = c.split('=', 1)
                     if colname == 'LEMMA':
