@@ -25,17 +25,17 @@ PAIRED_PUNCT = {
     '(': ')',
     '[': ']',
     '{': '}',
-    '"': '"',   # ASCII double quotes
-    "'": "'",   # ASCII single quotes
-    '“': '”',   # quotation marks used in English, ...
-    '„': '“',   # Czech, German, Russian, ...
-    '«': '»',   # French, Russian, Spanish, ...
-    '‹': '›',   # dtto
+    '"': '"',  # ASCII double quotes
+    "'": "'",  # ASCII single quotes
+    '“': '”',  # quotation marks used in English, ...
+    '„': '“',  # Czech, German, Russian, ...
+    '«': '»',  # French, Russian, Spanish, ...
+    '‹': '›',  # ditto
     '《': '》',  # Korean, Chinese
     '「': '」',  # Chinese, Japanese
     '『': '』',  # ditto
-    '¿': '?',   # Spanish paired question marks
-    '¡': '!',   # Spanish paired exclamation marks
+    '¿': '?',  # Spanish paired question marks
+    '¡': '!',  # Spanish paired exclamation marks
     }
 
 FINAL_PUNCT = '.?!'
@@ -44,7 +44,7 @@ FINAL_PUNCT = '.?!'
 class FixPunct(Block):
     """Make sure punctuation nodes are attached projectively."""
 
-    def __init__(self, check_paired_punct_upos=False, copy_to_enhanced=False, **kwargs):
+    def __init__(self, check_paired_punct_upos=False, beyond_validator=False, copy_to_enhanced=False, **kwargs):
         """Create the ud.FixPunct block instance.
 
         Args:
@@ -53,12 +53,18 @@ class FixPunct(Block):
             based on the form with the exception of single & double quote character,
             which is frequently ambiguous*, so UPOS=PUNCT is checked always.
             *) Single quote can be an apostrophe. Double quote as a NOUN can be the inch symbol.
+        beyond_validator: fix even punctuation that seems not to follow the
+            guidelines but the UD validator would not report it as invalid.
+            Since our heuristics are not perfect, this option may sometimes
+            introduce new validation errors! But we may still want to try it
+            if we are cleaning up a file where punctuation is attached randomly.
         copy_to_enhanced: for all upos=PUNCT, let the enhanced depencies
             be the same as the basic dependencies.
         """
         super().__init__(**kwargs)
         self._punct_type = None
         self.check_paired_punct_upos = check_paired_punct_upos
+        self.beyond_validator = beyond_validator
         self.copy_to_enhanced = copy_to_enhanced
 
     def _is_punct(self, node):
@@ -88,15 +94,19 @@ class FixPunct(Block):
         # (As you can see on the previous line, I don't like this American typographic rule.)
         self._punct_type = [None] * (1 + len(root.descendants))
         for node in root.descendants:
-            if self._punct_type[node.ord] != 'closing':
-                closing_punct = PAIRED_PUNCT.get(node.form)
-                if closing_punct is not None:
-                    self._fix_paired_punct(root, node, closing_punct)
+            # Do not touch a node that is not invalid according to the UD validator. Otherwise we could introduce new errors.
+            if self.beyond_validator or not self.check_projective_punctuation(node):
+                if self._punct_type[node.ord] != 'closing':
+                    closing_punct = PAIRED_PUNCT.get(node.form)
+                    if closing_punct is not None:
+                        self._fix_paired_punct(root, node, closing_punct)
 
         # Third, fix subordinate punctuation (i.e. any punctuation not marked in _punct_type).
         for node in root.descendants:
-            if node.upos == 'PUNCT' and not self._punct_type[node.ord]:
-                self._fix_subord_punct(node)
+            # Do not touch a node that is not invalid according to the UD validator. Otherwise we could introduce new errors.
+            if self.beyond_validator or not self.check_projective_punctuation(node):
+                if node.upos == 'PUNCT' and not self._punct_type[node.ord]:
+                    self._fix_subord_punct(node)
 
         # UD requires "exactly one word is the head of the sentence, dependent on a notional ROOT", i.e. a single "subroot".
         # This seems to be a stronger rule than no-PUNCT-children because it is checked by the validator.
@@ -300,3 +310,62 @@ class FixPunct(Block):
                 and (closing_node.parent.upos == 'PUNCT' or closing_node.is_nonprojective()
                 or self._causes_gap(closing_node))):
                     closing_node.parent = closing_node.parent.prev_node
+
+    def check_projective_punctuation(self, node):
+        """
+        This function mimics the punctuation projectivity test from the UD validator
+        (https://github.com/UniversalDependencies/tools/blob/master/udtools/src/udtools/level3.py#L1055),
+        performing the same tests but not reporting the error and the gap nodes.
+        If we want to minimize the number of changes we introduce, we can use
+        this function to check if the validator would report an error, and only
+        change things if it would. We may not be able to fix everything but at
+        least we will not reintroduce errors at places that were already valid.
+        Punctuation is not supposed to cause nonprojectivity or to be attached
+        nonprojectively.
+        """
+        if node.udeprel == 'punct':
+            # Is the node in a gap of a nonprojective edge, i.e., does it cause
+            # nonprojectivity? Report only if the node's parent is not in the
+            # same gap. If the node has been dragged to the gap with a larger
+            # subtree, then we do not blame it. This extra condition makes this
+            # function different from node.is_nonprojective_gap().
+            nodes = node.root.descendants
+            iid = node.ord
+            # We need to find all nodes that are not ancestors of this node and lie
+            # on other side of this node than their parent. First get the set of
+            # ancestors.
+            ancestors = []
+            current_node = node
+            while not current_node.is_root():
+                current_node = current_node.parent
+                ancestors.append(current_node)
+            maxid = nodes[-1].ord
+            # Get the lists of nodes to either side of id.
+            # Do not look beyond the parent (if it is in the same gap, it is the parent's responsibility).
+            pid = node.parent.ord
+            if pid < iid:
+                leftidrange = range(pid + 1, iid) # ranges are open from the right (i.e. iid-1 is the last number)
+                rightidrange = range(iid + 1, maxid + 1)
+            else:
+                leftidrange = range(1, iid)
+                rightidrange = range(iid + 1, pid)
+            left = [n for n in nodes if n.ord in leftidrange]
+            right = [n for n in nodes if n.ord in rightidrange]
+            # Exclude nodes whose parents are ancestors of id.
+            leftna = [x for x in left if x.parent not in ancestors]
+            rightna = [x for x in right if x.parent not in ancestors]
+            leftcross = [x for x in leftna if x.parent.ord > iid]
+            rightcross = [x for x in rightna if x.parent.ord < iid]
+            # Once again, exclude nonprojectivities that are caused by ancestors of id.
+            if pid < iid:
+                rightcross = [x for x in rightcross if x.parent.ord > pid]
+            else:
+                leftcross = [x for x in leftcross if x.parent.ord < pid]
+            nonprojnodes = sorted(leftcross + rightcross)
+            if nonprojnodes:
+                # nonprojids = [x.ord for x in nonprojnodes]
+                return False
+            # Is the node itself attached nonprojectively?
+            if node.is_nonprojective():
+                return False
+        return True

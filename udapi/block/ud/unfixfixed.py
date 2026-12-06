@@ -48,13 +48,16 @@ class UnfixFixed(Block):
     adp_noun = [
         'a bofetadas',
         'a borbotones',
+        'a bordo',
         'a caballo',
         'a cambio',
+        'a causa',
         'a centenares',
         'a ciegas',
         'a conciencia',
         'a continuación',
         'a contrapié',
+        'a costa',
         'a dedo',
         'a diario',
         'a distancia',
@@ -178,6 +181,10 @@ class UnfixFixed(Block):
         'por supuesto',
         'por unanimidad',
         'sin duda',
+        'sin embargo',
+        'sin embago',
+        'si embargo',
+        'sin embargp',
         # Catalan
         'a bord',
         'a cappella',
@@ -252,7 +259,8 @@ class UnfixFixed(Block):
         'per exemple',
         'per favor',
         'per sota',
-        'per unanimitat'
+        'per unanimitat',
+        'sens dubte'
     ]
 
     def is_adp_noun(self, node, fixed_children):
@@ -690,6 +698,45 @@ class UnfixFixed(Block):
                 return True
         return False
 
+    adv_adp = [
+        'abajo de',
+        'acerca de', # except when modifying quantity
+        'afuera de',
+        'allá de',
+        'alrededor de', # except when modifying quantity
+        'anteriormente a',
+        'antes de',
+        'aparte de',
+        'cerca de', # except when modifying quantity
+        'debajo de',
+        'delante de',
+        'dentro de',
+        'después de',
+        'detrás de',
+        'encima de',
+        'enfrente de',
+        'frente a',
+        'fuera de',
+        'lejos de',
+        'luego de',
+        'ya desde',
+        # Catalan
+    ]
+
+    def is_adv_adp(self, node, fixed_children):
+        """
+        Current node is the adverb, the rest are its fixed children.
+        """
+        if len(fixed_children) != 1:
+            return False
+        for aa in self.adv_adp:
+            # It would be more efficient to precompute this but this block will
+            # be used for one-time cleanup, so I don't care so much.
+            (adv, adp) = aa.split(' ', maxsplit=2)
+            if node.lemma == adv and fixed_children[0].form.lower() == adp:
+                return True
+        return False
+
     def reattach(self, child, parent, deprel):
         """
         Takes care of both basic and enhanced dependency, assuming that they
@@ -719,7 +766,7 @@ class UnfixFixed(Block):
                 self.reattach(node, fixed_children[0], 'case')
                 node.feats['ExtPos'] = ''
             elif self.is_adp_noun(node, fixed_children):
-                deprel = 'obl' if node.udeprel == 'advmod' else node.deprel
+                deprel = 'obl' if node.udeprel in ['advmod', 'cc', 'mark'] else node.deprel
                 if deprel == 'obl' and node.parent.upos in ['NOUN', 'PRON', 'PROPN'] and node.parent.udeprel in ['nsubj', 'obj', 'iobj', 'obl', 'vocative', 'dislocated', 'expl', 'nmod']:
                     deprel = 'nmod'
                 self.reattach(fixed_children[0], node.parent, deprel)
@@ -775,3 +822,17 @@ class UnfixFixed(Block):
                     self.reattach(noun2, noun1, 'acl' if adp2.lemma == 'que' or noun2.upos == 'VERB' else 'nmod')
                     self.reattach(adp2, noun2, 'mark' if adp2.lemma == 'que' or noun2.upos == 'VERB' else 'case')
                     node.feats['ExtPos'] = ''
+            elif self.is_adv_adp(node, fixed_children) and node.parent.ord > node.ord:
+                parent = node.parent.parent
+                if parent:
+                    deprel = node.parent.deprel
+                    # Exception: if deprel == 'nummod', we are modifying a quantity (acerca/alrededor/cerca/más/menos de/que NUM)
+                    # and we do not want the approximating adverb to be promoted instead of the number.
+                    if deprel != 'nummod':
+                        adv = node
+                        adp = fixed_children[0]
+                        noun = node.parent
+                        self.reattach(adv, parent, 'advmod' if deprel == 'obl' else deprel)
+                        self.reattach(adp, noun, 'case')
+                        self.reattach(noun, adv, 'obl')
+                        node.feats['ExtPos'] = ''
