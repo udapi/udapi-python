@@ -584,6 +584,11 @@ class Node(object):
         all_nodes = self._root._descendants
         empty_nodes = self._root.empty_nodes
 
+        # If there are enhanced deps, make sure they are deserialized before
+        # any ord changes. Otherwise they will point to wrong parents.
+        for n in self._root.descendants_and_empty:
+            _ = n.deps
+
         # Moving a single node can be faster than nodes_to_move = [self]
         if without_children or not self._children:
             my_ord = self._ord
