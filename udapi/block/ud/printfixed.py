@@ -8,6 +8,8 @@ Usage:
 udapy ud.PrintFixed only_forms=1 < in.conllu | sort -u > fixed_expressions.txt
 udapy ud.PrintFixed known_expressions=fixed_expressions.txt < in.conllu | sort | uniq -c | less
 
+pushd .. ; for i in UD_Spanish-{AnCora,COSER,GSD,PUD} ; do cat $i/*.conllu | udapy ud.PrintFixed only_forms=1 ; done | sort -u > fixed_expressions.txt ; for i in UD_Spanish-{AnCora,COSER,GSD,PUD} ; do cat $i/*.conllu | udapy ud.PrintFixed known_expressions=fixed_expressions.txt treebank=$i ; done | sort | uniq -c > es-fixed.txt ; rm fixed_expressions.txt ; popd
+
 Author: Dan Zeman
 """
 from udapi.core.block import Block
@@ -18,7 +20,7 @@ class PrintFixed(Block):
     Print fixed multiword expressions.
     """
 
-    def __init__(self, only_forms=False, known_expressions=None, **kwargs):
+    def __init__(self, only_forms=False, known_expressions=None, treebank=None, **kwargs):
         """
         Create the PrintFixed block.
 
@@ -27,6 +29,8 @@ class PrintFixed(Block):
             This can be used to create the list of known forms that we want to
             identify even if they are not annotated as fixed.
         known_expressions: the name of the text file with the expressions
+        treebank: label of the current treebank to be printed with the expression
+            so we can trace its occurrences
         """
         super().__init__(**kwargs)
         self.only_forms = only_forms
@@ -51,6 +55,7 @@ class PrintFixed(Block):
                 if length > self.max_length:
                     self.max_length = length
             logging.info('Read %d known fixed expressions.' % n)
+        self.treebank = treebank
 
     def process_node(self, node):
         fixed_children = [x for x in node.children if x.udeprel == 'fixed']
@@ -74,8 +79,10 @@ class PrintFixed(Block):
             tags = ' '.join(list_of_tags)
             if self.only_forms:
                 print(forms)
+            elif self.treebank:
+                print(f"{forms} / {tags} / {node.deprel} ({self.treebank})")
             else:
-                print("%s / %s / %s" % (forms, tags, node.deprel))
+                print(f"{forms} / {tags} / {node.deprel}")
         else:
             # If this is not the first word of a fixed expression, check whether
             # something that looks like a known fixed expression starts here.
@@ -97,7 +104,10 @@ class PrintFixed(Block):
                     if forms in self.known_expressions:
                         if self.only_forms:
                             print(forms)
+                        elif self.treebank:
+                            tags = ' '.join(list_of_tags)
+                            print(f"{forms} / {tags} / NOT FIXED ({self.treebank})")
                         else:
                             tags = ' '.join(list_of_tags)
-                            print("%s / %s / NOT FIXED" % (forms, tags))
+                            print(f"{forms} / {tags} / NOT FIXED")
                         break
