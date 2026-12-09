@@ -277,6 +277,80 @@ class UnfixFixed(Block):
                 return True
         return False
 
+    adp_det_noun = [
+        'a el acecho',
+        'a el alimón',
+        'a el azar',
+        'a el cabo',
+        'a el contado',
+        'a el contrario',
+        'a el descubierto',
+        'a el detalle',
+        'a el día',
+        'a el fin',
+        'a el final',
+        'a el hilo',
+        'a el inicio',
+        'a el instante',
+        'a el lado',
+        'a el margen',
+        'a el máximo',
+        'a el momento',
+        'a el principio',
+        'a el ralentí',
+        'a el respecto',
+        'a el revés',
+        'a el tiempo',
+        'a el unísono',
+        'a la baja',
+        'a la cabeza',
+        'a la carrera',
+        'a la deriva',
+        'a la desesperada',
+        'a la inversa',
+        'a la larga',
+        'a la ligera',
+        'a la par',
+        'a la perfección',
+        'a la postre',
+        'a la redonda',
+        'a la sazón',
+        'a la torera',
+        'a la vez',
+        'a lo mejor',
+        'a lo sumo',
+        # Catalan
+        'a el capdavall',
+        'a el capdavant',
+        'a el contrari',
+        'a el davant',
+        'a el descobert',
+        'a el final',
+        'a el voltant',
+        "a l' alça",
+        'a la llarga',
+        'a la perfecció',
+        'a la vegada',
+        'a les fosques',
+        "a l' inrevés",
+        "a l' instant"
+    ]
+
+    def is_adp_det_noun(self, node, fixed_children):
+        """
+        Current node is the preposition, its fixed children are the article and
+        the noun.
+        """
+        if len(fixed_children) != 2:
+            return False
+        for an in self.adp_det_noun:
+            # It would be more efficient to precompute this but this block will
+            # be used for one-time cleanup, so I don't care so much.
+            (adp, det, noun) = an.split(' ', maxsplit=3)
+            if node.lemma == adp and fixed_children[0].form.lower() == det and fixed_children[1].form.lower() == noun:
+                return True
+        return False
+
     # The following are sometimes tagged ADP NOUN NOUN, sometimes ADP ADJ NOUN.
     # The latter is correct, although less frequent. In some cases, the ADJ
     # slot is in fact a DET: todo, toda, cualquier, una; tota, totes, una.
@@ -766,11 +840,19 @@ class UnfixFixed(Block):
                 self.reattach(node, fixed_children[0], 'case')
                 node.feats['ExtPos'] = ''
             elif self.is_adp_noun(node, fixed_children):
-                deprel = 'obl' if node.udeprel in ['advmod', 'cc', 'mark'] else node.deprel
+                deprel = 'obl' if node.udeprel in ['advmod', 'cc', 'mark', 'case'] else node.deprel
                 if deprel == 'obl' and node.parent.upos in ['NOUN', 'PRON', 'PROPN'] and node.parent.udeprel in ['nsubj', 'obj', 'iobj', 'obl', 'vocative', 'dislocated', 'expl', 'nmod']:
                     deprel = 'nmod'
                 self.reattach(fixed_children[0], node.parent, deprel)
                 self.reattach(node, fixed_children[0], 'case')
+                node.feats['ExtPos'] = ''
+            elif self.is_adp_det_noun(node, fixed_children):
+                deprel = 'obl' if node.udeprel in ['advmod', 'cc', 'mark', 'case'] else node.deprel
+                if deprel == 'obl' and node.parent.upos in ['NOUN', 'PRON', 'PROPN'] and node.parent.udeprel in ['nsubj', 'obj', 'iobj', 'obl', 'vocative', 'dislocated', 'expl', 'nmod']:
+                    deprel = 'nmod'
+                self.reattach(fixed_children[1], node.parent, deprel)
+                self.reattach(node, fixed_children[1], 'case')
+                self.reattach(fixed_children[0], fixed_children[1], 'det')
                 node.feats['ExtPos'] = ''
             elif self.is_adp_adj_noun(node, fixed_children):
                 deprel = 'obl' if node.udeprel == 'advmod' else node.deprel
