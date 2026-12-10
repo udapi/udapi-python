@@ -23,9 +23,10 @@ class FixLeaf(Block):
             if node.udeprel == deprel:
                 # Every function dependent can have a fixed child.
                 # We will also allow conj, cc, punct, goeswith, reparandum.
-                allowed = ['fixed', 'punct', 'goeswith', 'reparandum']
+                # Even coordinating conjunctions can be coordinated ("and / or").
+                allowed = ['fixed', 'punct', 'goeswith', 'reparandum', 'conj']
                 if deprel != 'cc':
-                    allowed += ['conj', 'cc']
+                    allowed += ['cc']
                 children = [c for c in node.children if not (c.udeprel in allowed)]
                 # Re-attach the remaining children to an acceptable ancestor.
                 ancestor = node.parent

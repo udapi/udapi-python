@@ -1,6 +1,9 @@
 """
 Block UnfixFixed restructures selected fixed expressions. Currently focuses
-on Spanish and Catalan AnCora, and Spanish GSD.
+on Spanish and Catalan AnCora, and Spanish GSD. Calling other blocks afterwards
+is advisable to restore validity of the data:
+
+udapy -s ud.UnfixFixed ud.FixLeaf ud.FixOblToNmod ud.FixPunct copy_to_enhanced=1
 
 Author: Dan Zeman
 """
@@ -30,20 +33,6 @@ class UnfixFixed(Block):
         'venir a',
         'volver a'
     ]
-
-    def is_verb_adp(self, node, fixed_children):
-        """
-        Current node is the verb, its fixed child is the preposition.
-        """
-        if len(fixed_children) != 1:
-            return False
-        for va in self.verb_adp:
-            # It would be more efficient to precompute this but this block will
-            # be used for one-time cleanup, so I don't care so much.
-            (verb, adp) = va.split(' ', maxsplit=2)
-            if node.lemma == verb and fixed_children[0].lemma == adp:
-                return True
-        return False
 
     adp_noun = [
         'a bofetadas',
@@ -263,20 +252,6 @@ class UnfixFixed(Block):
         'sens dubte'
     ]
 
-    def is_adp_noun(self, node, fixed_children):
-        """
-        Current node is the preposition, its fixed child is the noun.
-        """
-        if len(fixed_children) != 1:
-            return False
-        for an in self.adp_noun:
-            # It would be more efficient to precompute this but this block will
-            # be used for one-time cleanup, so I don't care so much.
-            (adp, noun) = an.split(' ', maxsplit=2)
-            if node.lemma == adp and fixed_children[0].form.lower() == noun:
-                return True
-        return False
-
     adp_det_noun = [
         'a el acecho',
         'a el alimón',
@@ -336,21 +311,6 @@ class UnfixFixed(Block):
         "a l' instant"
     ]
 
-    def is_adp_det_noun(self, node, fixed_children):
-        """
-        Current node is the preposition, its fixed children are the article and
-        the noun.
-        """
-        if len(fixed_children) != 2:
-            return False
-        for an in self.adp_det_noun:
-            # It would be more efficient to precompute this but this block will
-            # be used for one-time cleanup, so I don't care so much.
-            (adp, det, noun) = an.split(' ', maxsplit=3)
-            if node.lemma == adp and fixed_children[0].form.lower() == det and fixed_children[1].form.lower() == noun:
-                return True
-        return False
-
     # The following are sometimes tagged ADP NOUN NOUN, sometimes ADP ADJ NOUN.
     # The latter is correct, although less frequent. In some cases, the ADJ
     # slot is in fact a DET: todo, toda, cualquier, una; tota, totes, una.
@@ -396,21 +356,6 @@ class UnfixFixed(Block):
         'en gran mesura'
     ]
 
-    def is_adp_adj_noun(self, node, fixed_children):
-        """
-        Current node is the preposition, its fixed children are the adjective
-        and the noun.
-        """
-        if len(fixed_children) != 2:
-            return False
-        for aan in self.adp_adj_noun:
-            # It would be more efficient to precompute this but this block will
-            # be used for one-time cleanup, so I don't care so much.
-            (adp, adj, noun) = aan.split(' ', maxsplit=3)
-            if node.lemma == adp and fixed_children[0].form.lower() == adj and fixed_children[1].form.lower() == noun:
-                return True
-        return False
-
     # Similar to ADP ADJ NOUN, but here the adjective follows the noun.
     adp_noun_adj = [
         'a puerta cerrada',
@@ -421,21 +366,6 @@ class UnfixFixed(Block):
         'en línia recta',
         'pel cap baix'
     ]
-
-    def is_adp_noun_adj(self, node, fixed_children):
-        """
-        Current node is the preposition, its fixed children are the adjective
-        and the noun.
-        """
-        if len(fixed_children) != 2:
-            return False
-        for ana in self.adp_noun_adj:
-            # It would be more efficient to precompute this but this block will
-            # be used for one-time cleanup, so I don't care so much.
-            (adp, noun, adj) = ana.split(' ', maxsplit=3)
-            if node.lemma == adp and fixed_children[0].form.lower() == noun and fixed_children[1].form.lower() == adj:
-                return True
-        return False
 
     adp_noun_adp = [
         'a base de',
@@ -583,6 +513,7 @@ class UnfixFixed(Block):
         'a excepció de',
         "a falta d'",
         'a falta de',
+        "a favor d'",
         'a favor de',
         "a fi d'",
         'a fi de',
@@ -681,20 +612,6 @@ class UnfixFixed(Block):
         'per sota de'
     ]
 
-    def is_adp_noun_adp(self, node, fixed_children):
-        """
-        Current node is the preposition, the rest are its fixed children.
-        """
-        if len(fixed_children) != 2:
-            return False
-        for ana in self.adp_noun_adp:
-            # It would be more efficient to precompute this but this block will
-            # be used for one-time cleanup, so I don't care so much.
-            (adp1, noun, adp2) = ana.split(' ', maxsplit=3)
-            if node.lemma == adp1 and fixed_children[0].form.lower() == noun and fixed_children[1].form.lower() == adp2:
-                return True
-        return False
-
     adp_det_noun_adp = [
         'a el abrigo de',
         'a el borde de',
@@ -703,6 +620,7 @@ class UnfixFixed(Block):
         'a el contrario de',
         'a el filo de',
         'a el final de',
+        'a el frente de',
         'a el inicio de',
         'a el lado de',
         'a el límite de',
@@ -733,7 +651,14 @@ class UnfixFixed(Block):
         'en la medida que',
         'en lo concerniente a',
         # Catalan
+        'a el cap de',
+        "a el capdavant d'",
+        'a el capdavant de',
+        'a el costat de',
+        "a el marge d'",
         'a el marge de',
+        "a el voltant d'",
+        'a el voltant de',
         'a la vegada que',
         'a la vora de',
         "a l' entorn de",
@@ -758,19 +683,12 @@ class UnfixFixed(Block):
         'en la mesura que'
     ]
 
-    def is_adp_det_noun_adp(self, node, fixed_children):
-        """
-        Current node is the preposition, the rest are its fixed children.
-        """
-        if len(fixed_children) != 3:
-            return False
-        for adna in self.adp_det_noun_adp:
-            # It would be more efficient to precompute this but this block will
-            # be used for one-time cleanup, so I don't care so much.
-            (adp1, det, noun, adp2) = adna.split(' ', maxsplit=4)
-            if node.lemma == adp1 and fixed_children[0].form.lower() == det and fixed_children[1].form.lower() == noun and fixed_children[2].form.lower() == adp2:
-                return True
-        return False
+    # More peculiar: it means "after all".
+    adp_det_noun_cconj_adp_det_noun = [
+        'a el fin y a el cabo',
+        # Catalan
+        'a el cap i a la fi'
+    ]
 
     adv_adp = [
         'abajo de',
@@ -797,19 +715,61 @@ class UnfixFixed(Block):
         # Catalan
     ]
 
-    def is_adv_adp(self, node, fixed_children):
+    def is_on_list(self, list_of_expressions, n_words, node, fixed_children):
         """
-        Current node is the adverb, the rest are its fixed children.
+        Common function to check whether the current node together with its
+        fixed children constitute an expression of a given length, present on
+        a given list.
         """
-        if len(fixed_children) != 1:
+        if len(fixed_children) != n_words-1:
             return False
-        for aa in self.adv_adp:
-            # It would be more efficient to precompute this but this block will
-            # be used for one-time cleanup, so I don't care so much.
-            (adv, adp) = aa.split(' ', maxsplit=2)
-            if node.lemma == adv and fixed_children[0].form.lower() == adp:
+        for e in list_of_expressions:
+            # It would be more efficient to precompute this for each list but
+            # this block will be used for one-time cleanup, so I don't care so
+            # much.
+            words = e.split(' ', maxsplit = n_words)
+            if len(words) != n_words:
+                continue
+            # The current node can be identified by its lemma or by lowercased
+            # form; we use the lemma for backward compatibility. The subsequent
+            # nodes cannot be identified by lemma because they can be inflected.
+            if node.lemma != words[0]:
+                continue
+            ok = True
+            for n, w in zip(fixed_children, words[1:]):
+                if n.form.lower() != w:
+                    ok = False
+                    break
+            if ok:
                 return True
         return False
+
+    def is_verb_adp(self, node, fixed_children):
+        return self.is_on_list(self.verb_adp, 2, node, fixed_children)
+
+    def is_adp_noun(self, node, fixed_children):
+        return self.is_on_list(self.adp_noun, 2, node, fixed_children)
+
+    def is_adp_det_noun(self, node, fixed_children):
+        return self.is_on_list(self.adp_det_noun, 3, node, fixed_children)
+
+    def is_adp_adj_noun(self, node, fixed_children):
+        return self.is_on_list(self.adp_adj_noun, 3, node, fixed_children)
+
+    def is_adp_noun_adj(self, node, fixed_children):
+        return self.is_on_list(self.adp_noun_adj, 3, node, fixed_children)
+
+    def is_adp_noun_adp(self, node, fixed_children):
+        return self.is_on_list(self.adp_noun_adp, 3, node, fixed_children)
+
+    def is_adp_det_noun_adp(self, node, fixed_children):
+        return self.is_on_list(self.adp_det_noun_adp, 4, node, fixed_children)
+
+    def is_adp_det_noun_cconj_adp_det_noun(self, node, fixed_children):
+        return self.is_on_list(self.adp_det_noun_cconj_adp_det_noun, 7, node, fixed_children)
+
+    def is_adv_adp(self, node, fixed_children):
+        return self.is_on_list(self.adv_adp, 2, node, fixed_children)
 
     def reattach(self, child, parent, deprel):
         """
@@ -904,6 +864,19 @@ class UnfixFixed(Block):
                     self.reattach(noun2, noun1, 'acl' if adp2.lemma == 'que' or noun2.upos == 'VERB' else 'nmod')
                     self.reattach(adp2, noun2, 'mark' if adp2.lemma == 'que' or noun2.upos == 'VERB' else 'case')
                     node.feats['ExtPos'] = ''
+            elif self.is_adp_det_noun_cconj_adp_det_noun(node, fixed_children):
+                deprel = 'obl' if node.udeprel in ['advmod', 'cc', 'mark', 'case'] else node.deprel
+                if deprel == 'obl' and node.parent.upos in ['NOUN', 'PRON', 'PROPN'] and node.parent.udeprel in ['nsubj', 'obj', 'iobj', 'obl', 'vocative', 'dislocated', 'expl', 'nmod']:
+                    deprel = 'nmod'
+                head = fixed_children[1]
+                self.reattach(head, node.parent, deprel)
+                self.reattach(node, head, 'case')
+                self.reattach(fixed_children[0], head, 'det')
+                self.reattach(fixed_children[5], head, 'conj')
+                self.reattach(fixed_children[2], fixed_children[5], 'cc')
+                self.reattach(fixed_children[3], fixed_children[5], 'case')
+                self.reattach(fixed_children[4], fixed_children[5], 'det')
+                node.feats['ExtPos'] = ''
             elif self.is_adv_adp(node, fixed_children) and node.parent.ord > node.ord:
                 parent = node.parent.parent
                 if parent:
