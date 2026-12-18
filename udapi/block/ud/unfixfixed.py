@@ -15,23 +15,123 @@ class UnfixFixed(Block):
     a consistent annotation (typically avoiding the fixed relation).
     """
 
-    verb_adp = [
-        'acabar de',
-        'acostumbrar a',
-        'cesar de',
-        'comenzar a',
-        'decidir a',
-        'dedicar a',
-        'dejar de',
-        'empezar a',
-        'entrar a',
-        'haber que',
-        'ir a',
-        'llegar a',
-        'pasar a',
-        'tener que',
-        'venir a',
-        'volver a'
+    # The following are sometimes tagged ADP NOUN NOUN, sometimes ADP ADJ NOUN.
+    # The latter is correct, although less frequent. In some cases, the ADJ
+    # slot is in fact a DET: todo, toda, cualquier, una; tota, totes, una.
+    adp_adj_noun = [
+        'a buenas horas',
+        'a buen seguro',
+        'a corto plazo',
+        'a duras penas',
+        'a largo plazo',
+        'a medio plazo',
+        'a primera vista',
+        'a toda costa',
+        'a toda prisa',
+        'a todo pasto',
+        'a viva voz',
+        'con toda normalidad',
+        'de buena voluntad',
+        'de buen grado',
+        'de cualquier forma',
+        'de igual modo',
+        'de mala fe',
+        'de mala manera',
+        'de ninguna manera',
+        'de nuevo cuño',
+        'de otro lado',
+        'de poca monta',
+        'de puta madre',
+        'de segunda mano',
+        'de todas formas',
+        'de todas maneras',
+        'de todos modos',
+        'de una vez',
+        'en gran medida',
+        'en gran parte',
+        'por otra parte',
+        'por otro lado',
+        # Catalan
+        'a grans trets',
+        'amb prou feines',
+        'de tota manera',
+        'de totes maneres',
+        "d' una banda",
+        'en certa manera',
+        'en gran mesura'
+    ]
+
+    adp_det_adj_noun = [
+        'a el mismo tiempo',
+        # Catalan
+        'a el mateix temps',
+    ]
+
+    adp_det_noun = [
+        'a el acecho',
+        'a el alimón',
+        'a el azar',
+        'a el cabo',
+        'a el contado',
+        'a el contrario',
+        'a el descubierto',
+        'a el detalle',
+        'a el día',
+        'a el fin',
+        'a el final',
+        'a el hilo',
+        'a el inicio',
+        'a el instante',
+        'a el lado',
+        'a el margen',
+        'a el máximo',
+        'a el momento',
+        'a el principio',
+        'a el ralentí',
+        'a el respecto',
+        'a el revés',
+        'a el tiempo',
+        'a el unísono',
+        'a la baja',
+        'a la cabeza',
+        'a la carrera',
+        'a la deriva',
+        'a la desesperada',
+        'a la inversa',
+        'a la larga',
+        'a la ligera',
+        'a la par',
+        'a la perfección',
+        'a la postre',
+        'a la redonda',
+        'a la sazón',
+        'a la torera',
+        'a la vez',
+        'a lo mejor',
+        'a lo sumo',
+        'a sus anchas',
+        'a su vez',
+        'de el revés',
+        'de el todo',
+        'de ese modo',
+        'de lo contrario',
+        'en la práctica',
+        'sobre la marcha',
+        # Catalan
+        'a el capdavall',
+        'a el capdavant',
+        'a el contrari',
+        'a el davant',
+        'a el descobert',
+        'a el final',
+        'a el voltant',
+        "a l' alça",
+        'a la llarga',
+        'a la perfecció',
+        'a la vegada',
+        'a les fosques',
+        "a l' inrevés",
+        "a l' instant"
     ]
 
     adp_noun = [
@@ -313,124 +413,6 @@ class UnfixFixed(Block):
         'per sota',
         'per unanimitat',
         'sens dubte'
-    ]
-
-    adp_det_adj_noun = [
-        'a el mismo tiempo',
-        # Catalan
-        'a el mateix temps',
-    ]
-
-    adp_det_noun = [
-        'a el acecho',
-        'a el alimón',
-        'a el azar',
-        'a el cabo',
-        'a el contado',
-        'a el contrario',
-        'a el descubierto',
-        'a el detalle',
-        'a el día',
-        'a el fin',
-        'a el final',
-        'a el hilo',
-        'a el inicio',
-        'a el instante',
-        'a el lado',
-        'a el margen',
-        'a el máximo',
-        'a el momento',
-        'a el principio',
-        'a el ralentí',
-        'a el respecto',
-        'a el revés',
-        'a el tiempo',
-        'a el unísono',
-        'a la baja',
-        'a la cabeza',
-        'a la carrera',
-        'a la deriva',
-        'a la desesperada',
-        'a la inversa',
-        'a la larga',
-        'a la ligera',
-        'a la par',
-        'a la perfección',
-        'a la postre',
-        'a la redonda',
-        'a la sazón',
-        'a la torera',
-        'a la vez',
-        'a lo mejor',
-        'a lo sumo',
-        'a sus anchas',
-        'a su vez',
-        'de el revés',
-        'de el todo',
-        'de ese modo',
-        'de lo contrario',
-        'en la práctica',
-        # Catalan
-        'a el capdavall',
-        'a el capdavant',
-        'a el contrari',
-        'a el davant',
-        'a el descobert',
-        'a el final',
-        'a el voltant',
-        "a l' alça",
-        'a la llarga',
-        'a la perfecció',
-        'a la vegada',
-        'a les fosques',
-        "a l' inrevés",
-        "a l' instant"
-    ]
-
-    # The following are sometimes tagged ADP NOUN NOUN, sometimes ADP ADJ NOUN.
-    # The latter is correct, although less frequent. In some cases, the ADJ
-    # slot is in fact a DET: todo, toda, cualquier, una; tota, totes, una.
-    adp_adj_noun = [
-        'a buenas horas',
-        'a buen seguro',
-        'a corto plazo',
-        'a duras penas',
-        'a largo plazo',
-        'a medio plazo',
-        'a primera vista',
-        'a toda costa',
-        'a toda prisa',
-        'a todo pasto',
-        'a viva voz',
-        'con toda normalidad',
-        'de buena voluntad',
-        'de buen grado',
-        'de cualquier forma',
-        'de igual modo',
-        'de mala fe',
-        'de mala manera',
-        'de ninguna manera',
-        'de nuevo cuño',
-        'de otro lado',
-        'de poca monta',
-        'de puta madre',
-        'de segunda mano',
-        'de todas formas',
-        'de todas maneras',
-        'de todos modos',
-        'de una vez',
-        'en gran medida',
-        'en gran parte',
-        'por otra parte',
-        'por otro lado',
-        # Catalan
-        'a grans trets',
-        'amb prou feines',
-        'de tota manera',
-        'de totes maneres',
-        "d' una banda",
-        'en certa manera',
-        'en gran mesura'
     ]
 
     # Similar to ADP ADJ NOUN, but here the adjective follows the noun.
@@ -820,6 +802,49 @@ class UnfixFixed(Block):
         # Catalan
     ]
 
+    det_x = [
+        'lo mismo',
+        'un algo',
+        'una vez',
+        'un poco',
+        'un poquito',
+        'un tanto',
+        # Catalan
+        'una mica',
+        'una vegada',
+        'un cop'
+    ]
+
+    noun_adp_noun = [
+        'cara a cara',
+        'codo a codo',
+        'día a día',
+        'mano a mano',
+        'paso a paso',
+        'poco a poco',
+        'una a una',
+        'uno a uno'
+    ]
+
+    verb_adp = [
+        'acabar de',
+        'acostumbrar a',
+        'cesar de',
+        'comenzar a',
+        'decidir a',
+        'dedicar a',
+        'dejar de',
+        'empezar a',
+        'entrar a',
+        'haber que',
+        'ir a',
+        'llegar a',
+        'pasar a',
+        'tener que',
+        'venir a',
+        'volver a'
+    ]
+
     def is_on_list(self, list_of_expressions, n_words, node, fixed_children):
         """
         Common function to check whether the current node together with its
@@ -838,7 +863,7 @@ class UnfixFixed(Block):
             # The current node can be identified by its lemma or by lowercased
             # form; we use the lemma for backward compatibility. The subsequent
             # nodes cannot be identified by lemma because they can be inflected.
-            if node.lemma != words[0]:
+            if node.lemma != words[0] and node.form.lower() != words[0]:
                 continue
             ok = True
             for n, w in zip(fixed_children, words[1:]):
@@ -849,11 +874,8 @@ class UnfixFixed(Block):
                 return True
         return False
 
-    def is_verb_adp(self, node, fixed_children):
-        return self.is_on_list(self.verb_adp, 2, node, fixed_children)
-
-    def is_adp_noun(self, node, fixed_children):
-        return self.is_on_list(self.adp_noun, 2, node, fixed_children)
+    def is_adp_adj_noun(self, node, fixed_children):
+        return self.is_on_list(self.adp_adj_noun, 3, node, fixed_children)
 
     def is_adp_det_adj_noun(self, node, fixed_children):
         return self.is_on_list(self.adp_det_adj_noun, 4, node, fixed_children)
@@ -861,8 +883,8 @@ class UnfixFixed(Block):
     def is_adp_det_noun(self, node, fixed_children):
         return self.is_on_list(self.adp_det_noun, 3, node, fixed_children)
 
-    def is_adp_adj_noun(self, node, fixed_children):
-        return self.is_on_list(self.adp_adj_noun, 3, node, fixed_children)
+    def is_adp_noun(self, node, fixed_children):
+        return self.is_on_list(self.adp_noun, 2, node, fixed_children)
 
     def is_adp_noun_adj(self, node, fixed_children):
         return self.is_on_list(self.adp_noun_adj, 3, node, fixed_children)
@@ -882,6 +904,15 @@ class UnfixFixed(Block):
     def is_adv_adv(self, node, fixed_children):
         return self.is_on_list(self.adv_adv, 2, node, fixed_children)
 
+    def is_det_x(self, node, fixed_children):
+        return self.is_on_list(self.det_x, 2, node, fixed_children)
+
+    def is_noun_adp_noun(self, node, fixed_children):
+        return self.is_on_list(self.noun_adp_noun, 3, node, fixed_children)
+
+    def is_verb_adp(self, node, fixed_children):
+        return self.is_on_list(self.verb_adp, 2, node, fixed_children)
+
     def reattach(self, child, parent, deprel):
         """
         Takes care of both basic and enhanced dependency, assuming that they
@@ -896,16 +927,7 @@ class UnfixFixed(Block):
     def process_node(self, node):
         fixed_children = [x for x in node.children if x.udeprel == 'fixed']
         if len(fixed_children) > 0:
-            if self.is_verb_adp(node, fixed_children):
-                # Does the verb have another verb as its dependent? If so,
-                # reattach the preposition as mark of that other verb.
-                verbs_right = [x for x in node.children if x.udeprel != 'fixed' and (x.upos == 'VERB' or x.udeprel == 'xcomp') and x.ord > node.ord]
-                if len(verbs_right) > 0:
-                    self.reattach(fixed_children[0], verbs_right[0], 'mark')
-                else:
-                    self.reattach(fixed_children[0], node, 'xcomp')
-                node.feats['ExtPos'] = ''
-            elif node.lemma == 'a' and node.udeprel == 'obj' and len(fixed_children) == 1:
+            if node.lemma == 'a' and node.udeprel == 'obj' and len(fixed_children) == 1:
                 # Occasionally the annotator decided that an animate direct object with "a" must be fixed: "a barberos". That's wrong.
                 self.reattach(fixed_children[0], node.parent, 'obj')
                 self.reattach(node, fixed_children[0], 'case')
@@ -1013,4 +1035,30 @@ class UnfixFixed(Block):
                         node.feats['ExtPos'] = ''
             elif self.is_adv_adv(node, fixed_children):
                 self.reattach(fixed_children[0], node, 'advmod')
+                node.feats['ExtPos'] = ''
+            elif self.is_det_x(node, fixed_children):
+                deprel = 'advmod' if fixed_children[0].upos == 'ADV' else 'obl'
+                if deprel == 'obl' and node.parent.upos in ['NOUN', 'PRON', 'PROPN'] and node.parent.udeprel in ['nsubj', 'obj', 'iobj', 'obl', 'vocative', 'dislocated', 'expl', 'nmod']:
+                    deprel = 'nmod'
+                self.reattach(fixed_children[0], node.parent, deprel)
+                self.reattach(node, fixed_children[0], 'det')
+                for c in node.children:
+                    self.reattach(c, fixed_children[0], c.deprel)
+                node.feats['ExtPos'] = ''
+            elif self.is_noun_adp_noun(node, fixed_children):
+                deprel = 'advmod' if fixed_children[0].upos == 'ADV' else 'obl'
+                if deprel == 'obl' and node.parent.upos in ['NOUN', 'PRON', 'PROPN'] and node.parent.udeprel in ['nsubj', 'obj', 'iobj', 'obl', 'vocative', 'dislocated', 'expl', 'nmod']:
+                    deprel = 'nmod'
+                self.reattach(node, node.parent, deprel)
+                self.reattach(fixed_children[1], node, 'nmod')
+                self.reattach(fixed_children[0], fixed_children[1], 'case')
+                node.feats['ExtPos'] = ''
+            elif self.is_verb_adp(node, fixed_children):
+                # Does the verb have another verb as its dependent? If so,
+                # reattach the preposition as mark of that other verb.
+                verbs_right = [x for x in node.children if x.udeprel != 'fixed' and (x.upos == 'VERB' or x.udeprel == 'xcomp') and x.ord > node.ord]
+                if len(verbs_right) > 0:
+                    self.reattach(fixed_children[0], verbs_right[0], 'mark')
+                else:
+                    self.reattach(fixed_children[0], node, 'xcomp')
                 node.feats['ExtPos'] = ''
