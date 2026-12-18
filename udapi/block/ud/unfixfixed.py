@@ -60,20 +60,28 @@ class UnfixFixed(Block):
         'a gusto',
         'a mano',
         'a medias',
+        'a mediodía',
+        'a menudo',
+        'a muerte',
         'a pie',
         'a pique',
         'a plazos',
+        'a priori',
         'a propósito',
         'a prueba',
         'a pulso',
         'a punto',
+        'a ratos',
+        'a regañadientes',
         'a sabiendas',
         'a salvo',
         'a secas',
         'a solas',
         'a tiempo',
+        'a tientas',
         'a tiros',
         'a tope',
+        'a través',
         'a ultranza',
         'a veces',
         'con frecuencia',
@@ -83,7 +91,10 @@ class UnfixFixed(Block):
         'de arrastre',
         'de bruces',
         'de calle',
+        'de carrerilla',
+        'de cerca',
         'de costumbre',
+        'de entrada',
         'de espaldas',
         'de evidencia',
         'de facto',
@@ -96,11 +107,15 @@ class UnfixFixed(Block):
         'de inmediato',
         'de lado',
         'de largo',
+        'de lejos',
         'de lleno',
+        'de menos',
         'de moda',
         'de momento',
         'de nada',
+        'de nuevo',
         'de oficio',
+        'de oídas',
         'de paso',
         'de pega',
         'de pie',
@@ -110,34 +125,51 @@ class UnfixFixed(Block):
         'de repente',
         'de rodillas',
         'de seguro',
+        'de servicio',
+        'de siempre',
         'de sobra',
         'de sobras',
         'de súbito',
+        'de todo',
         'de veras',
         'de verdad',
         'de vuelta',
+        'desde entonces',
+        'desde luego',
+        'en absoluto',
+        'en alto',
         'en alza',
         'en armas',
+        'en blanco',
+        'en boga',
+        'en breve',
         'en broma',
         'en cabeza',
         'en cambio',
         'en candelero',
+        'en común',
+        'en concreto',
         'en condiciones',
+        'en conjunto',
         'en consecuencia',
         'en diagonal',
         'en diferido',
+        'en directo',
         'en efectivo',
         'en efecto',
         'en entredicho',
         'en esencia',
+        'en especial',
         'en evidencia',
         'en exclusiva',
         'en falso',
         'en fin',
         'en forma',
+        'en guardia',
         'en línea',
         'en marcha',
         'en masa',
+        'en medio',
         'en nada',
         'en paralelo',
         'en parte',
@@ -159,30 +191,44 @@ class UnfixFixed(Block):
         'en silencio',
         'en solitario',
         'en suspenso',
+        'en tanto',
         'en teoría',
         'en total',
         'en tromba',
         'en vano',
         'en vilo',
+        'en vísperas',
         'en vivo',
         'en volandas',
         'en zigzag',
+        'entre tanto',
+        'hasta tanto',
         'in extremis',
         'para colmo',
         'para nada',
         'per cápita',
+        'por ahí',
+        'por ahora',
         'por añadidura',
         'por casualidad',
+        'por cierto',
         'por completo',
+        'por consiguiente',
         'por desgracia',
         'por ejemplo',
+        'por encima',
         'por ende',
+        'por escrito',
+        'por eso',
         'por favor',
         'por fin',
         'por fortuna',
+        'por igual',
+        'por otro',
         'por separado',
         'por sorpresa',
         'por supuesto',
+        'por tanto',
         'por unanimidad',
         'sin ambages',
         'sin duda',
@@ -190,6 +236,7 @@ class UnfixFixed(Block):
         'sin embago',
         'si embargo',
         'sin embargp',
+        'sobre todo',
         # Catalan
         'a bord',
         'a cappella',
@@ -268,6 +315,12 @@ class UnfixFixed(Block):
         'sens dubte'
     ]
 
+    adp_det_adj_noun = [
+        'a el mismo tiempo',
+        # Catalan
+        'a el mateix temps',
+    ]
+
     adp_det_noun = [
         'a el acecho',
         'a el alimón',
@@ -310,6 +363,13 @@ class UnfixFixed(Block):
         'a la vez',
         'a lo mejor',
         'a lo sumo',
+        'a sus anchas',
+        'a su vez',
+        'de el revés',
+        'de el todo',
+        'de ese modo',
+        'de lo contrario',
+        'en la práctica',
         # Catalan
         'a el capdavall',
         'a el capdavant',
@@ -341,6 +401,7 @@ class UnfixFixed(Block):
         'a toda costa',
         'a toda prisa',
         'a todo pasto',
+        'a viva voz',
         'con toda normalidad',
         'de buena voluntad',
         'de buen grado',
@@ -412,6 +473,7 @@ class UnfixFixed(Block):
         'a instancias de',
         'a jucio de',
         'a juicio de',
+        'a largo de',
         'a manos de',
         'a mediados de',
         'a medida que',
@@ -439,6 +501,7 @@ class UnfixFixed(Block):
         'con tal de',
         'con vistas a',
         'de acuerdo a',
+        'de acuerdo con',
         'de acuerdo en',
         'de cara a',
         'de forma que',
@@ -498,9 +561,11 @@ class UnfixFixed(Block):
         'en solidaridad con',
         'en sustitución de',
         'en torno a',
+        'en torno de',
         'en vez de',
         'en vías de',
         'en virtud de',
+        'en vísperas de',
         'en vista de',
         'por boca de',
         'por cuenta de',
@@ -715,6 +780,7 @@ class UnfixFixed(Block):
         'afuera de',
         'allá de',
         'alrededor de', # except when modifying quantity
+        'amén de',
         'anteriormente a',
         'antes de',
         'aparte de',
@@ -731,6 +797,26 @@ class UnfixFixed(Block):
         'lejos de',
         'luego de',
         'ya desde',
+        # Catalan
+    ]
+
+    adv_adv = [
+        'ahora bien',
+        'así mismo',
+        'asi mismo',
+        'aun así',
+        'aún así',
+        'cuando menos',
+        'cuando mucho',
+        'cuanto antes',
+        'cuanto menos',
+        'más bien',
+        'menos mal',
+        'nada más',
+        'na más',
+        'tan siquiera',
+        'tan sólo',
+        'tan solo',
         # Catalan
     ]
 
@@ -769,6 +855,9 @@ class UnfixFixed(Block):
     def is_adp_noun(self, node, fixed_children):
         return self.is_on_list(self.adp_noun, 2, node, fixed_children)
 
+    def is_adp_det_adj_noun(self, node, fixed_children):
+        return self.is_on_list(self.adp_det_adj_noun, 4, node, fixed_children)
+
     def is_adp_det_noun(self, node, fixed_children):
         return self.is_on_list(self.adp_det_noun, 3, node, fixed_children)
 
@@ -789,6 +878,9 @@ class UnfixFixed(Block):
 
     def is_adv_adp(self, node, fixed_children):
         return self.is_on_list(self.adv_adp, 2, node, fixed_children)
+
+    def is_adv_adv(self, node, fixed_children):
+        return self.is_on_list(self.adv_adv, 2, node, fixed_children)
 
     def reattach(self, child, parent, deprel):
         """
@@ -824,6 +916,15 @@ class UnfixFixed(Block):
                     deprel = 'nmod'
                 self.reattach(fixed_children[0], node.parent, deprel)
                 self.reattach(node, fixed_children[0], 'case')
+                node.feats['ExtPos'] = ''
+            elif self.is_adp_det_adj_noun(node, fixed_children):
+                deprel = 'obl' if node.udeprel in ['advmod', 'cc', 'mark', 'case'] else node.deprel
+                if deprel == 'obl' and node.parent.upos in ['NOUN', 'PRON', 'PROPN'] and node.parent.udeprel in ['nsubj', 'obj', 'iobj', 'obl', 'vocative', 'dislocated', 'expl', 'nmod']:
+                    deprel = 'nmod'
+                self.reattach(fixed_children[2], node.parent, deprel)
+                self.reattach(node, fixed_children[2], 'case')
+                self.reattach(fixed_children[0], fixed_children[2], 'det')
+                self.reattach(fixed_children[1], fixed_children[2], 'amod')
                 node.feats['ExtPos'] = ''
             elif self.is_adp_det_noun(node, fixed_children):
                 deprel = 'obl' if node.udeprel in ['advmod', 'cc', 'mark', 'case'] else node.deprel
@@ -910,3 +1011,6 @@ class UnfixFixed(Block):
                         self.reattach(adp, noun, 'case')
                         self.reattach(noun, adv, 'obl')
                         node.feats['ExtPos'] = ''
+            elif self.is_adv_adv(node, fixed_children):
+                self.reattach(fixed_children[0], node, 'advmod')
+                node.feats['ExtPos'] = ''
