@@ -815,6 +815,28 @@ class UnfixFixed(Block):
         'un cop'
     ]
 
+    noun_adp = [
+        'cara a',
+        'caso de',
+        'gracias a',
+        'mar de',
+        'mediados de',
+        'merced a',
+        'miles de',
+        'vez que',
+        # Catalan
+        'cap a',
+        'cara a',
+        'cas que',
+        'fruit de',
+        "fruit d'",
+        'gràcies a',
+        'respecte a',
+        'respecte de',
+        "respecte d'",
+        'voltant a'
+    ]
+
     noun_adp_noun = [
         'cara a cara',
         'codo a codo',
@@ -823,7 +845,11 @@ class UnfixFixed(Block):
         'paso a paso',
         'poco a poco',
         'una a una',
-        'uno a uno'
+        'una por una',
+        'uno a uno',
+        # Catalan
+        'ara com ara',
+        'poc a poc',
     ]
 
     verb_adp = [
@@ -906,6 +932,9 @@ class UnfixFixed(Block):
 
     def is_det_x(self, node, fixed_children):
         return self.is_on_list(self.det_x, 2, node, fixed_children)
+
+    def is_noun_adp(self, node, fixed_children):
+        return self.is_on_list(self.noun_adp, 2, node, fixed_children)
 
     def is_noun_adp_noun(self, node, fixed_children):
         return self.is_on_list(self.noun_adp_noun, 3, node, fixed_children)
@@ -1045,6 +1074,17 @@ class UnfixFixed(Block):
                 for c in node.children:
                     self.reattach(c, fixed_children[0], c.deprel)
                 node.feats['ExtPos'] = ''
+            elif self.is_noun_adp(node, fixed_children) and node.parent.ord > node.ord:
+                parent = node.parent.parent
+                if parent:
+                    deprel = node.parent.deprel
+                    noun1 = node
+                    adp = fixed_children[0]
+                    noun2 = node.parent
+                    self.reattach(noun1, parent, 'obl' if deprel == 'advcl' else deprel)
+                    self.reattach(adp, noun2, 'case')
+                    self.reattach(noun2, noun1, 'acl' if noun2.upos == 'VERB' else 'nmod')
+                    node.feats['ExtPos'] = ''
             elif self.is_noun_adp_noun(node, fixed_children):
                 deprel = 'advmod' if fixed_children[0].upos == 'ADV' else 'obl'
                 if deprel == 'obl' and node.parent.upos in ['NOUN', 'PRON', 'PROPN'] and node.parent.udeprel in ['nsubj', 'obj', 'iobj', 'obl', 'vocative', 'dislocated', 'expl', 'nmod']:
