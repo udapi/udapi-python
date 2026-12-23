@@ -214,6 +214,21 @@ class TestDocument(unittest.TestCase):
 
         self.assertEqual(nodes[0].raw_deps, '2:test')
 
+    def test_clear_deps(self):
+        """Serialize an empty enhanced dependency list as an underscore."""
+        doc = Document()
+        doc.from_conllu_string('1\tword\t_\t_\t_\t_\t0\troot\t0:root\t_\n\n')
+        node = doc.bundles[0].get_tree().descendants[0]
+        self.assertEqual(node.raw_deps, '0:root')
+        node.deps.clear()
+        self.assertEqual(node.raw_deps, '_')
+        self.assertEqual(doc.to_conllu_string().strip().splitlines()[-1].split('\t')[8], '_')
+
+        node.raw_deps = '0:root'
+        node.deps = []
+        self.assertEqual(node.raw_deps, '_')
+        self.assertEqual(doc.to_conllu_string().strip().splitlines()[-1].split('\t')[8], '_')
+
     def test_empty_nodes(self):
         """Test creation of empty nodes and how their ord is changed when removing nodes."""
         root = Root()
