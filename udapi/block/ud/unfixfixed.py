@@ -184,6 +184,10 @@ class UnfixFixed(Block):
         'a través',
         'a ultranza',
         'a veces',
+        'como consecuencia',
+        'como mínimo',
+        'con creces',
+        'con fervor',
         'con frecuencia',
         'con todo',
         'de acuerdo',
@@ -474,6 +478,7 @@ class UnfixFixed(Block):
         'a sabiendas de',
         'a tenor de',
         'a través de',
+        'como consecuencia de',
         'con carácter de',
         'con miras a',
         'con motivo de',
@@ -756,6 +761,7 @@ class UnfixFixed(Block):
         'a el cap i a la fi'
     ]
 
+    # We include ADJ ADP in ADV ADP (both can be advmod).
     adv_adp = [
         'abajo de',
         'acerca de', # except when modifying quantity
@@ -767,6 +773,8 @@ class UnfixFixed(Block):
         'antes de',
         'aparte de',
         'cerca de', # except when modifying quantity
+        'conforme a',
+        'contrario a',
         'debajo de',
         'delante de',
         'dentro de',
