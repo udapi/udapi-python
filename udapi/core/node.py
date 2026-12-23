@@ -847,7 +847,7 @@ class Node(object):
 
         Compute the string by concatenating forms of nodes
         (words and multi-word tokens) and joining them with a single space,
-        unless the node has SpaceAfter=No in its misc.
+        unless the node has SpaceAfter=No in its misc and the tokens are adjacent.
         If called on root this method returns a string suitable for storing
         in root.text (but it is not stored there automatically).
 
@@ -861,19 +861,23 @@ class Node(object):
         use_mwt: consider multi-word tokens? (default=True)
         """
         string = ''
-        last_mwt_id = 0
+        previous_ord = 0
+        space_after = False
         for node in self.descendants(add_self=not self.is_root()):
             mwt = node.multiword_token
             if use_mwt and mwt:
-                if node._ord > last_mwt_id:
-                    last_mwt_id = mwt.words[-1]._ord
-                    string += mwt.form
-                    if mwt.misc['SpaceAfter'] != 'No':
-                        string += ' '
+                if node._ord <= previous_ord:
+                    continue
+                token = mwt
+                first_ord, last_ord = mwt.words[0]._ord, mwt.words[-1]._ord
             else:
-                string += node.form
-                if node.misc['SpaceAfter'] != 'No':
-                    string += ' '
+                token = node
+                first_ord = last_ord = node._ord
+            if previous_ord and (space_after or first_ord > previous_ord + 1):
+                string += ' '
+            string += token.form
+            space_after = token.misc['SpaceAfter'] != 'No'
+            previous_ord = last_ord
         return string.rstrip()
 
     def print_subtree(self, **kwargs):
