@@ -121,6 +121,32 @@ class TestDocument(unittest.TestCase):
         finally:
             sys.stdout = sys.__stdout__  # pylint: disable=redefined-variable-type
 
+    def test_compute_text_nonprojective(self):
+        """Do not join words separated by an omitted node."""
+        root = Root()
+        first = root.create_child(form='e', misc='SpaceAfter=No')
+        root.create_child(form=',')
+        first.create_child(form='inversa')
+
+        self.assertEqual(root.compute_text(), 'e, inversa')
+        self.assertEqual(first.compute_text(), 'e inversa')
+        self.assertEqual(first.compute_text(use_mwt=False), 'e inversa')
+
+    def test_compute_text_nonprojective_mwt(self):
+        """Respect the full token span when joining multi-word tokens."""
+        root = Root()
+        first = root.create_child(form='do')
+        second = first.create_child(form='not')
+        root.create_child(form=',')
+        last = first.create_child(form='go')
+        root.create_multiword_token([first, second], form="don't",
+                                    misc='SpaceAfter=No')
+
+        self.assertEqual(root.compute_text(), "don't, go")
+        self.assertEqual(first.compute_text(), "don't go")
+        last.parent = root
+        self.assertEqual(first.compute_text(), "don't")
+
     def test_feats(self):
         """Test the morphological features."""
         node = Node(root=None)
